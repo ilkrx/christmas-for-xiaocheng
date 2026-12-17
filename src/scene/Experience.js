@@ -100,7 +100,7 @@ export class Experience {
       Math.min(window.innerWidth, window.innerHeight) < 650;
 
     this.quality = 'medium';
-    this.themeId = 'classicEmerald';
+    this.themeId = 'pinkGold';
     this.targetTheme = THEMES[this.themeId];
 
     this.lerpState = {

@@ -268,18 +268,18 @@ export class BlessingFinale {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const amber = sparkSprite('#ffb54b');
     const rose = sparkSprite('#ff826f');
-    const blue = sparkSprite('#a2bbff');
-    const pearl = sparkSprite('#e9a9ff');
+    const blue = sparkSprite('#f7d4e9');
+    const pearl = sparkSprite('#fff0d6');
     const bursts = reduced ? [] : standalone ? makeSideBursts(
-      [['#ffc877', amber], ['#ffad92', rose], ['#b9caff', blue], ['#f2bdff', pearl]],
+      [['#ffc877', amber], ['#ffad92', rose], ['#f7d4e9', blue], ['#fff0d6', pearl]],
       (this.canvas.clientWidth || window.innerWidth) <= 820
     ) : [
       makeBurst(0.17, 0.25, 0.54, '#ffc877', amber, 1.03),
-      makeBurst(0.80, 0.21, 0.72, '#b9caff', blue, 0.94),
+      makeBurst(0.80, 0.21, 0.72, '#f7d4e9', blue, 0.94),
       makeBurst(0.31, 0.40, 0.94, '#ffad92', rose, 0.85),
       makeBurst(0.71, 0.43, 1.14, GOLD, amber, 1.06),
-      makeBurst(0.105, 0.51, 1.47, '#b9caff', blue, 0.69),
-      makeBurst(0.89, 0.55, 1.67, '#f2bdff', pearl, 0.81),
+      makeBurst(0.105, 0.51, 1.47, '#f7d4e9', blue, 0.69),
+      makeBurst(0.89, 0.55, 1.67, '#fff0d6', pearl, 0.81),
     ];
     const centerBurst = reduced ? null : makeBurst(
       0.5, 0.49, standalone ? bursts.at(-1).start + 0.95 : CENTER_BURST_START, GOLD, amber, 1, 304

@@ -1,0 +1,125 @@
+.personal-tree [hidden] { display: none !important; }
+
+.personal-tree .toolbar-restore {
+  right: calc(16px + var(--view-safe-right));
+  top: calc(16px + var(--view-safe-top));
+  min-width: 44px;
+  min-height: 44px;
+  width: auto;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.personal-tree .toolbar-restore svg { flex-shrink: 0; }
+
+.personal-tree .greeting:hover,
+.personal-tree .poetry-letter:hover {
+  border-color: transparent;
+  background: transparent;
+}
+
+.personal-tree .poetry-letter {
+  pointer-events: none;
+  cursor: default;
+  right: calc(3 * var(--view-w));
+  max-width: calc(35 * var(--view-w));
+}
+
+.personal-controls {
+  position: fixed;
+  z-index: 8;
+  top: calc(16px + var(--view-safe-top));
+  right: calc(16px + var(--view-safe-right));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  max-width: min(640px, calc(100 * var(--view-w) - 32px));
+  padding: 8px;
+  border: 1px solid rgba(249, 221, 160, 0.22);
+  border-radius: 16px;
+  background: rgba(14, 8, 18, 0.88);
+  backdrop-filter: blur(12px);
+}
+
+.personal-controls .tool-btn,
+.personal-controls select {
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
+.personal-controls .quality-wrap { padding-inline: 8px; }
+.personal-controls .tool-btn[aria-pressed="true"] { color: var(--accent); }
+.personal-controls :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 820px) {
+  .personal-tree .poetry-letter {
+    left: 50%;
+    right: auto;
+    top: calc(15.5 * var(--view-h));
+    width: calc(88 * var(--view-w));
+    max-width: calc(88 * var(--view-w));
+    padding: 12px;
+    background: radial-gradient(ellipse, rgba(8, 4, 10, 0.72), transparent);
+  }
+  .personal-tree .poetry-lines {
+    font-size: clamp(22px, calc(5.8 * var(--view-w)), 29px);
+    letter-spacing: 0.03em;
+    line-height: 1.65;
+  }
+  .personal-tree .greeting { pointer-events: none; }
+  .personal-controls { justify-content: center; }
+}
+
+@media (max-height: 500px) and (min-width: 650px) {
+  .personal-tree .poetry-letter { top: calc(20 * var(--view-h)); }
+  .personal-tree .poetry-to { font-size: 23px; margin-bottom: 8px; }
+  .personal-tree .poetry-lines { font-size: 23px; line-height: 1.5; }
+}
+
+/* CSS rotation on iPhone changes the logical viewport without changing media
+   queries, so apply the landscape composition explicitly in that mode. */
+.personal-tree.landscape-rotated .greeting {
+  left: calc(3 * var(--view-w));
+  right: auto;
+  top: calc(16 * var(--view-h));
+  width: max-content;
+  max-width: calc(42 * var(--view-w));
+  font-size: clamp(26px, calc(4 * var(--view-w)), 44px);
+}
+
+.personal-tree.landscape-rotated .poetry-letter {
+  left: auto;
+  right: calc(3 * var(--view-w));
+  top: calc(14 * var(--view-h));
+  width: calc(35 * var(--view-w));
+  max-width: calc(35 * var(--view-w));
+  transform: none;
+  text-align: left;
+  padding: 10px;
+  background: transparent;
+}
+
+.personal-tree.landscape-rotated .poetry-to {
+  font-size: clamp(19px, calc(5 * var(--view-h)), 26px);
+  margin-bottom: 8px;
+}
+
+.personal-tree.landscape-rotated .poetry-lines {
+  font-size: clamp(17px, calc(4.6 * var(--view-h)), 23px);
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+}
+
+.personal-tree.landscape-rotated .landscape-toggle {
+  top: auto;
+  bottom: calc(16px + var(--view-safe-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .personal-tree .intro-poetry { transition: none; }
+}

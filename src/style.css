@@ -5,10 +5,10 @@
   --view-safe-top: env(safe-area-inset-top, 0px);
   --view-safe-right: env(safe-area-inset-right, 0px);
   --view-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --accent: #f8d47b;
-  --accent-soft: rgba(248, 212, 123, 0.24);
-  --greeting-color: #fdf2d6;
-  --greeting-shadow: 0 1px 2px #000, 0 0 6px #f6d37b, 0 0 18px #d78a35;
+  --accent: #f9dda0;
+  --accent-soft: rgba(249, 221, 160, 0.24);
+  --greeting-color: #f7e4f0;
+  --greeting-shadow: 0 1px 2px #000, 0 0 6px #f5c9e9, 0 0 18px #e79abc;
 }
 
 * {
@@ -118,7 +118,7 @@ body.landscape-rotated #scene {
   letter-spacing: 0.025em;
   color: var(--greeting-color);
   text-shadow: var(--greeting-shadow);
-  cursor: text;
+  cursor: default;
   user-select: none;
   padding: 6px 14px;
   border-radius: 10px;
