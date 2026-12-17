@@ -2,6 +2,10 @@
 
 本地目录：`D:\Study\Merry`。
 
+已发布网址：<https://ilkrx.github.io/christmas-for-xiaocheng/>。
+部署仓库：<https://github.com/ilkrx/christmas-for-xiaocheng>。
+公网首页及三个电脑、手机浏览器场景已验证通过，详情见 `VALIDATION.md`。
+
 此版本保留原项目的圣诞树、星云照片墙、照片烟花、拖动旋转和手机横屏效果。
 仅使用粉金星河，固定 16 张照片和下列祝福；浏览器里无法上传、删除或编辑内容。
 两张祝福附件 SHA-256 相同，内容只采用一次。

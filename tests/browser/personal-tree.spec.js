@@ -33,7 +33,9 @@ async function openTree(page, suffix = '') {
     localStorage.setItem('galaxy_tree_greeting', '错误标题');
   });
   const baseURL = test.info().project.use.baseURL;
-  await page.goto(new URL(`./${suffix}`, baseURL).href);
+  // The audio preload can keep the window load event pending on a slow CDN;
+  // verify the actual scene and asset results after the document is ready.
+  await page.goto(new URL(`./${suffix}`, baseURL).href, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('body')).not.toHaveClass(/intro-pending/, { timeout: 25000 });
   await expect(page.locator('#webgl-error')).toBeHidden();
   return {

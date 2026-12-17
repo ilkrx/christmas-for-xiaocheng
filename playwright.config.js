@@ -10,7 +10,10 @@ export default defineConfig({
     baseURL: process.env.TREE_TEST_URL || 'http://127.0.0.1:4173',
     browserName: 'chromium',
     headless: true,
-    launchOptions: { args: ['--enable-unsafe-swiftshader'] },
+    launchOptions: {
+      args: ['--enable-unsafe-swiftshader'],
+      ...(process.env.TREE_TEST_PROXY ? { proxy: { server: process.env.TREE_TEST_PROXY } } : {}),
+    },
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
