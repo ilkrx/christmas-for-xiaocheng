@@ -157,7 +157,7 @@ export class PhotoWall {
     return frameTex;
   }
 
-  addPhoto({ id, dataUrl }) {
+  addPhoto({ id, dataUrl, image: decodedImage = null }) {
     if (this.items.some((it) => it.id === id)) return;
 
     const cardGroup = new THREE.Group();
@@ -172,9 +172,8 @@ export class PhotoWall {
     tex.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
 
     // 居中裁剪为正方形画布，确保各种宽高比照片都能完美填满圆形徽章
-    const img = new Image();
-    if (/^https?:\/\//i.test(dataUrl)) img.crossOrigin = 'anonymous';
-    img.onload = () => {
+    const img = decodedImage || new Image();
+    const applyDecodedImage = () => {
       const side = Math.min(img.width, img.height);
       const sx = (img.width - side) * 0.5;
       const sy = (img.height - side) * 0.5;
@@ -191,7 +190,13 @@ export class PhotoWall {
       }
       tex.needsUpdate = true;
     };
-    img.src = dataUrl;
+    if (decodedImage) {
+      applyDecodedImage();
+    } else {
+      if (/^https?:\/\//i.test(dataUrl)) img.crossOrigin = 'anonymous';
+      img.onload = applyDecodedImage;
+      img.src = dataUrl;
+    }
 
     const photoMat = new THREE.MeshBasicMaterial({
       map: tex,
@@ -237,6 +242,7 @@ export class PhotoWall {
     this.items.push({
       id,
       dataUrl,
+      image: decodedImage,
       cardW: 1.10,
       cardH: 1.10,
       cardGroup,

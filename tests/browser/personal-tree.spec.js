@@ -1,5 +1,6 @@
 import { test, expect, devices } from '@playwright/test';
 import fs from 'node:fs/promises';
+import { auditRendering } from './render-audit.js';
 
 const letter = [
   '冬天总是很适合慢慢期待，不用许多么宏大的愿望，',
@@ -16,6 +17,7 @@ async function openTree(page, suffix = '') {
   page.on('response', response => { if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`); });
   await page.addInitScript(() => {
     window.__music = [];
+    window.__audioProbe = null;
     window.__cameraCalls = 0;
     const NativeAudio = window.Audio;
     window.Audio = new Proxy(NativeAudio, {
@@ -25,6 +27,16 @@ async function openTree(page, suffix = '') {
         return audio;
       },
     });
+    document.addEventListener('click', () => {
+      if (window.__audioProbe || !window.__music[0]?.src) return;
+      const context = new AudioContext();
+      const source = context.createMediaElementSource(window.__music[0]);
+      const analyser = context.createAnalyser();
+      source.connect(analyser);
+      analyser.connect(context.destination);
+      window.__audioProbe = { context, analyser };
+      context.resume();
+    }, { capture: true });
     if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = async () => {
       window.__cameraCalls += 1;
       throw new Error('Camera access must not be requested');
@@ -36,6 +48,10 @@ async function openTree(page, suffix = '') {
   // The audio preload can keep the window load event pending on a slow CDN;
   // verify the actual scene and asset results after the document is ready.
   await page.goto(new URL(`./${suffix}`, baseURL).href, { waitUntil: 'domcontentloaded' });
+  const open = page.getByRole('button', { name: '开启星河', exact: true });
+  await expect(open).toBeEnabled({ timeout: 90000 });
+  await expect(page.locator('#gift-progress')).toHaveText('16 / 16');
+  await open.click();
   await expect(page.locator('body')).not.toHaveClass(/intro-pending/, { timeout: 25000 });
   await expect(page.locator('#webgl-error')).toBeHidden();
   return {
@@ -46,7 +62,7 @@ async function openTree(page, suffix = '') {
       expect(requests.some(url => /mediapipe|hand_landmarker|supabase/i.test(url))).toBe(false);
       expect(await page.evaluate(() => window.__cameraCalls)).toBe(0);
       const origin = new URL(page.url()).origin;
-      expect(requests.filter(url => !url.startsWith(origin))).toEqual([]);
+      expect(requests.filter(url => !url.startsWith(origin) && !url.startsWith(`blob:${origin}`))).toEqual([]);
       const photos = new Set(requests.filter(url => /\/photos\/photo-\d\d.webp$/.test(url)));
       expect(photos.size).toBe(16);
     },
@@ -72,6 +88,7 @@ async function checkLetter(page, image) {
 
 test('desktop keeps the fixed dedication and all 16 photos, plays the requested track on a loop and completes the fireworks', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await auditRendering(page);
   const inspection = await openTree(page, '?s=old-link');
   await checkLetter(page, 'desktop-letter');
   await page.locator('#btn-toolbar-show').click();
@@ -81,26 +98,54 @@ test('desktop keeps the fixed dedication and all 16 photos, plays the requested 
     const audio = window.__music[0];
     return audio && !audio.paused && audio.currentTime > 0;
   })).toBe(true);
+  await expect.poll(() => page.evaluate(() => {
+    const probe = window.__audioProbe;
+    if (!probe) return 0;
+    const signal = new Float32Array(probe.analyser.fftSize);
+    probe.analyser.getFloatTimeDomainData(signal);
+    return Math.sqrt(signal.reduce((sum, sample) => sum + sample * sample, 0) / signal.length);
+  })).toBeGreaterThan(0.001);
   const audio = await page.evaluate(() => {
     const music = window.__music[0];
     music.currentTime = music.duration - 0.2;
     return { loop: music.loop, src: music.src, duration: music.duration };
   });
   expect(audio.loop).toBe(true);
-  expect(audio.src).toMatch(/\/audio\/christmas-loop.mp3$/);
+  expect(audio.src).toMatch(/^blob:/);
+  expect(inspection.requests.some(url => /\/audio\/christmas-loop.mp3$/.test(url))).toBe(true);
   expect(audio.duration).toBeGreaterThan(18);
   expect(audio.duration).toBeLessThan(20);
   await expect.poll(() => page.evaluate(() => window.__music[0].currentTime)).toBeLessThan(5);
   await page.locator('#btn-mode').click();
   await expect(page.locator('#btn-mode')).toHaveText('聚合成树');
   await page.waitForTimeout(1500);
+  await expect.poll(() => page.evaluate(() => new Set(window.__renderAudit.galleryTextures).size)).toBe(16);
   await page.screenshot({ path: 'artifacts/desktop-gallery.png' });
   await page.locator('#btn-photo-fireworks').click();
   await expect(page.locator('#btn-photo-fireworks')).toHaveAttribute('aria-pressed', 'true');
-  await page.waitForTimeout(6500);
+  await expect.poll(() => page.evaluate(() => window.__renderAudit.fireworkDraws.some(draw =>
+    draw.kind === 'sparks' && draw.age > 0.7 && draw.age < 1.3
+  )), { timeout: 20000 }).toBe(true);
+  await page.screenshot({ path: 'artifacts/desktop-firework-burst.png' });
+  await page.waitForTimeout(2000);
   await page.screenshot({ path: 'artifacts/desktop-fireworks.png' });
   await expect(page.locator('#btn-photo-fireworks')).toHaveAttribute('aria-pressed', 'false', { timeout: 65000 });
   await expect(page.locator('#btn-mode')).toHaveText('聚合成树');
+  const render = await page.evaluate(() => window.__renderAudit);
+  expect(new Set(render.samples).size).toBe(16);
+  expect(new Set(render.photoDetailsDrawn).size).toBe(16);
+  expect(render.fireworkDraws.some(draw => draw.kind === 'sparks' && draw.age < 0.64 && draw.count > 1000)).toBe(true);
+  expect(render.fireworkDraws.some(draw => draw.kind === 'sparks' && draw.age > 0.64 && draw.age < 1.5)).toBe(true);
+  expect(render.fireworkDraws.some(draw => draw.kind === 'photo' && draw.age > 1.72 && draw.count > 10000)).toBe(true);
+  await fs.writeFile('artifacts/desktop-render-audit.json', JSON.stringify({
+    decodedImages: new Set(render.decoded.map(image => image.src)).size,
+    galleryTextures: new Set(render.galleryTextures).size,
+    fireworkPhotoSamples: new Set(render.samples).size,
+    fireworkPhotoDetailsDrawn: new Set(render.photoDetailsDrawn).size,
+    fireworkDraws: render.fireworkDraws.length,
+    launchDraws: render.fireworkDraws.filter(draw => draw.kind === 'sparks' && draw.age < 0.64).length,
+    burstDraws: render.fireworkDraws.filter(draw => draw.kind === 'sparks' && draw.age >= 0.64).length,
+  }, null, 2));
   await inspection.verify();
 });
 
@@ -113,6 +158,7 @@ test('phone portrait and landscape fit the screen with no editing or camera UI',
     Object.defineProperty(document, 'webkitFullscreenEnabled', { get: () => false });
   });
   const inspection = await openTree(page);
+  await expect.poll(() => page.evaluate(() => !window.__music[0].paused && window.__music[0].currentTime > 0)).toBe(true);
   await checkLetter(page, 'phone-letter');
   await page.locator('#scene').tap({ position: { x: 30, y: 650 } });
   await page.locator('#btn-toolbar-show').click();

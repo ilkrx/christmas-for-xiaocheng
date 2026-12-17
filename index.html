@@ -15,7 +15,22 @@
 </head>
 <body class="intro-pending personal-tree">
   <canvas id="scene" aria-label="粉金星河圣诞树" tabindex="0"></canvas>
-  <h1 id="greeting" class="greeting">Merry Christmas</h1>
+  <div id="gift-gate" class="gift-gate">
+    <section class="gift-gate-card" role="status" aria-live="polite" aria-label="星河准备状态">
+      <span class="gift-gate-star" aria-hidden="true">✧</span>
+      <h1>送给小程同学</h1>
+      <p id="gift-message" class="gift-gate-message">正在准备星河与照片……</p>
+      <div class="gift-progress-track" role="progressbar" aria-label="照片加载进度" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0">
+        <span id="gift-progress-fill"></span>
+      </div>
+      <p id="gift-progress" class="gift-progress-count">0 / 16</p>
+      <button id="btn-gift-open" class="gift-open-button" type="button" aria-label="开启星河" disabled>
+        <span>✦</span> 开启星河
+      </button>
+      <button id="btn-gift-retry" class="gift-retry-button" type="button" hidden>重新加载</button>
+    </section>
+  </div>
+  <h1 id="greeting" class="greeting" aria-hidden="true">Merry Christmas</h1>
   <button id="btn-toolbar-show" class="toolbar-restore" type="button" aria-label="展开设置" aria-expanded="false" aria-controls="tree-controls">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
     <span>设置</span>

@@ -1,5 +1,82 @@
 .personal-tree [hidden] { display: none !important; }
 
+.gift-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: auto;
+  background: radial-gradient(ellipse at 50% 40%, #291522 0%, #100b13 45%, #050308 90%);
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+
+.gift-gate-card {
+  width: min(100%, 450px);
+  text-align: center;
+  color: #f7e4f0;
+}
+
+.gift-gate-star {
+  display: block;
+  color: #f9dda0;
+  font-size: 70px;
+  text-shadow: 0 0 35px #f3a6d280;
+  margin-bottom: 18px;
+}
+
+.gift-gate-card h1 {
+  margin: 0 0 24px;
+  font-family: 'Long Cang', 'KaiTi', cursive;
+  font-size: clamp(32px, 8vw, 44px);
+  font-weight: 400;
+}
+
+.gift-gate-message {
+  min-height: 54px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #d9c8d3;
+}
+
+.gift-progress-track {
+  height: 2px;
+  margin: 24px 25px 0;
+  background: #f3a6d225;
+  overflow: hidden;
+}
+
+#gift-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #f3a6d2, #f9dda0);
+  transition: width 0.3s ease;
+}
+
+.gift-progress-count { font-size: 12px; color: #bdaeb8; margin: 12px 0 28px; }
+
+.gift-open-button, .gift-retry-button {
+  display: block;
+  margin: 14px auto;
+  min-height: 48px;
+  padding: 12px 30px;
+  border: 1px solid #f9dda080;
+  border-radius: 999px;
+  color: #f9dda0;
+  background: #f3a6d210;
+  font: 16px/1.4 inherit;
+  cursor: pointer;
+}
+
+.gift-open-button:disabled { opacity: 0.4; cursor: wait; }
+.gift-open-button:not(:disabled):hover { background: #f3a6d225; }
+.gift-open-button:focus-visible, .gift-retry-button:focus-visible { outline: 2px solid #f3a6d2; outline-offset: 5px; }
+.gift-retry-button { font-size: 14px; border-color: #f3a6d260; }
+body.gift-open .gift-gate { opacity: 0; visibility: hidden; pointer-events: none; }
+body:not(.gift-open) #scene, body:not(.gift-open) .toolbar-restore, body:not(.gift-open) .landscape-toggle { visibility: hidden; }
+
 .personal-tree .toolbar-restore {
   right: calc(16px + var(--view-safe-right));
   top: calc(16px + var(--view-safe-top));

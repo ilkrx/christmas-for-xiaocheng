@@ -145,7 +145,7 @@ export class Experience {
 
     this.elapsed = 0;
     this.lastTs = 0;
-    this.active = true;
+    this.active = !options.deferStart;
     this.rafId = 0;
     this.renderW = 0;
     this.renderH = 0;
@@ -178,6 +178,13 @@ export class Experience {
     this._bindEvents();
     this.setQuality(this.quality);
     this._resize();
+    if (this.active) this._startLoop();
+  }
+
+  start() {
+    if (this.active) return;
+    this.active = true;
+    this.lastTs = 0;
     this._startLoop();
   }
 
@@ -381,7 +388,7 @@ export class Experience {
   }
 
   startPhotoFireworks() {
-    const photos = this.photoWall.items.map((item) => item.dataUrl).filter(Boolean);
+    const photos = this.photoWall.items.map((item) => item.image || item.dataUrl).filter(Boolean);
     this.setMode('TREE');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.fireworkCountdown = this.photoFireworks.start(photos, reducedMotion, this.mobile);

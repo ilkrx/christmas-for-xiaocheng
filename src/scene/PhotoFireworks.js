@@ -71,10 +71,12 @@ export function sampleFireworkImage(rgba, width, height) {
 }
 
 async function loadPhoto(dataUrl) {
-  const image = new Image();
-  if (/^https?:\/\//i.test(dataUrl)) image.crossOrigin = 'anonymous';
-  image.src = dataUrl;
-  await image.decode();
+  const image = dataUrl?.naturalWidth && dataUrl?.naturalHeight ? dataUrl : new Image();
+  if (image !== dataUrl) {
+    if (/^https?:\/\//i.test(dataUrl)) image.crossOrigin = 'anonymous';
+    image.src = dataUrl;
+    await image.decode();
+  }
 
   const width = image.naturalWidth;
   const height = image.naturalHeight;
