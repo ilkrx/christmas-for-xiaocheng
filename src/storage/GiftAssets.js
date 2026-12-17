@@ -19,7 +19,11 @@ async function fetchAsset(url, expectedType, {
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const contentType = response.headers.get('content-type') || '';
-      if (!contentType.toLowerCase().includes(expectedType)) {
+      const normalizedType = contentType.toLowerCase().split(';')[0].trim();
+      const matchesType = expectedType === 'audio/mpeg'
+        ? /^audio\/(?:mpeg|mp3|mpg)$/.test(normalizedType)
+        : normalizedType.includes(expectedType);
+      if (!matchesType) {
         throw new Error(`返回的文件类型不正确（${contentType || '未知'}）`);
       }
       const blob = await response.blob();

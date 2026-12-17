@@ -90,3 +90,15 @@ test('the soundtrack is fetched, MIME checked and retained as a local playback U
     pause: async () => {},
   }), /返回的文件类型不正确/);
 });
+
+test('the deployed MP3 is accepted when the static host labels it audio/mp3', async () => {
+  const soundtrack = await loadGiftMusic('/audio/christmas-loop.mp3?audio-mime-check', {
+    async fetchFn() {
+      return new Response(new Blob(['mp3'], { type: 'audio/mp3' }), {
+        headers: { 'content-type': 'audio/mp3' },
+      });
+    },
+    createObjectURL: () => 'blob:audio-mp3',
+  });
+  assert.equal(soundtrack.url, 'blob:audio-mp3');
+});

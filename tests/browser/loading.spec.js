@@ -25,7 +25,8 @@ test('opening waits until the soundtrack is downloaded and decodable', async ({ 
   const audioReady = new Promise(resolve => { allowAudio = resolve; });
   await page.route('**/audio/christmas-loop.mp3', async route => {
     await audioReady;
-    await route.continue();
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), 'content-type': 'audio/mp3' } });
   });
   await page.goto('./', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#gift-progress')).toHaveText('16 / 16');
